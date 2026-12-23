@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crop Reco · recommendations checked against synthetic data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22V11M12 11C12 6 8 4 3 4c0 5 3 7 9 7zm0 3c0-4 3-6 9-6 0 5-3 7-9 6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Crop Reco
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" aria-selected="true" data-view="advise">Recommend</button>
+    <button role="tab" aria-selected="false" data-view="chat">Ask the assistant</button>
+    <button role="tab" aria-selected="false" data-view="bench">Test bench</button>
+  </nav>
+  <div class="meta"><span id="backend" class="chip">connecting…</span><a href="/docs">API docs</a></div>
+</header>
+
+<main>
+<!-- ============ Recommend ============ -->
+<section id="view-advise" class="view">
+  <div class="split">
+    <form id="form" class="field" autocomplete="off">
+      <h1>Field conditions</h1>
+      <p class="lede">Slide or type. The green band on each gauge is where the selected crop usually grows in the data.</p>
+
+      <label class="nl" for="nl-text">Or describe the field in your own words</label>
+      <textarea id="nl-text" rows="2" placeholder="e.g. nitrogen 90, P 42, K 43, 21°C, 82% humidity, pH 6.5 and about 200 mm rainfall"></textarea>
+      <div class="row">
+        <button type="button" id="btn-parse" class="btn ghost">Read the numbers</button>
+        <span id="parse-note" class="note" role="status"></span>
+      </div>
+
+      <div id="gauges"></div>
+
+      <div class="row spread">
+        <label class="inline">Start from typical <select id="preset"></select></label>
+        <button class="btn primary" type="submit">Recommend a crop</button>
+      </div>
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+
+    <div id="result" class="result" aria-live="polite">
+      <div class="empty">
+        <h2>No recommendation yet</h2>
+        <p>Three random-forest models, trained on real, synthetic and combined data, vote on the crop. When they disagree, you'll see it here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Chat ============ -->
+<section id="view-chat" class="view" hidden>
+  <div class="chatwrap">
+    <h1>Ask the assistant</h1>
+    <p class="lede" id="chat-lede">The assistant can run the models, look up crop profiles and generate test scenarios.</p>
+    <div id="log" class="log" aria-live="polite"></div>
+    <div class="suggest" id="suggest"></div>
+    <form id="chat-form" class="chatbar">
+      <input id="chat-input" type="text" placeholder="Ask about a crop, or paste your field numbers…" aria-label="Message">
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ Test bench ============ -->
+<section id="view-bench" class="view" hidden>
+  <div class="bench">
+    <div class="benchhead">
+      <div>
+        <h1>Test bench</h1>
+        <p class="lede">Does the synthetic data look like the real data, and does a model trained on it still work on real farms?</p>
+      </div>
+      <button id="btn-suite" class="btn primary">Run test suite</button>
+    </div>
+    <div id="suite"></div>
+
+    <h2 class="sec">Scenario generator</h2>
+    <p class="lede">Creates test cases for one crop (with an LLM if configured, otherwise by sampling the synthetic generator), then checks that all three models agree on them.</p>
+    <form id="sc-form" class="row">
+      <label class="inline">Crop <select id="sc-crop"></select></label>
+      <label class="inline">Cases <input id="sc-n" type="number" min="1" max="25" value="8"></label>
+      <button class="btn ghost" type="submit">Generate and run</button>
+    </form>
+    <div id="sc-out"></div>
+  </div>
+</section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

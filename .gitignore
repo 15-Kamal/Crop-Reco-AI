@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.venv/
+.pytest_cache/
+artifacts/
+data/train.csv
+data/test.csv
+data/synthetic_data.csv
